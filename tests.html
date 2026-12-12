@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleep math tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    .pass { color: #116329; }
+    .fail { color: #b3261e; font-weight: 600; }
+    #summary { font-size: 1.25rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Sleep math tests</h1>
+  <p id="summary">Running…</p>
+  <ol id="list"></ol>
+
+  <script src="sleep.js"></script>
+  <script>
+    const t = (h, m) => h * 60 + m;
+    const times = (list) => list.map((s) => s.time);
+    const results = [];
+
+    function check(name, actual, expected) {
+      const passed = JSON.stringify(actual) === JSON.stringify(expected);
+      results.push({ name, passed, actual, expected });
+    }
+
+    // Bedtimes for a 7:00 AM wake-up
+    check('Bedtimes for 7:00 AM', times(bedtimesFor(t(7, 0))), [t(21, 45), t(23, 15), t(0, 45), t(2, 15)]);
+    check('Bedtime cycles order', bedtimesFor(t(7, 0)).map((s) => s.cycles), [6, 5, 4, 3]);
+    check('Bedtimes wrap back past midnight (wake 1:00 AM, 6 cycles)', bedtimesFor(t(1, 0))[0].time, t(15, 45));
+    check('Custom fall-asleep time (30 min, wake 7:00, 5 cycles)', bedtimesFor(t(7, 0), 30)[1].time, t(23, 0));
+
+    // Wake-up times
+    check('Wake times for 10:30 PM bedtime', times(wakeTimesFor(t(22, 30))), [t(3, 15), t(4, 45), t(6, 15), t(7, 45)]);
+    check('Wake time cycles order', wakeTimesFor(t(22, 30)).map((s) => s.cycles), [3, 4, 5, 6]);
+    check('11:15 PM bed + 15 min + 7.5 h = 7:00 AM', wakeTimesFor(t(23, 15))[2].time, t(7, 0));
+    check('Sleep minutes for 5 cycles', wakeTimesFor(0)[2].sleepMinutes, 450);
+
+    // Wrapping
+    check('11:30 PM + 7.5 h wraps to 7:00 AM', wrapMinutes(t(23, 30) + 450), t(7, 0));
+    check('Negative minutes wrap', wrapMinutes(-15), t(23, 45));
+    check('Exactly midnight', wrapMinutes(1440), 0);
+
+    // Formatting
+    check('Midnight in 12h', formatTime(0, false), '12:00 AM');
+    check('Noon in 12h', formatTime(720, false), '12:00 PM');
+    check('11:59 PM in 12h', formatTime(1439, false), '11:59 PM');
+    check('1:05 AM in 24h', formatTime(65, true), '01:05');
+    check('9:45 PM in 24h', formatTime(t(21, 45), true), '21:45');
+    check('Duration 7.5 h', formatDuration(450), '7 h 30 min');
+    check('Duration 6 h', formatDuration(360), '6 h');
+
+    // Parsing
+    check('Parse 07:00', parseTime('07:00'), 420);
+    check('Parse 23:59', parseTime('23:59'), 1439);
+    check('Reject 24:00', parseTime('24:00'), null);
+    check('Reject 12:60', parseTime('12:60'), null);
+    check('Reject empty', parseTime(''), null);
+    check('Reject text', parseTime('abc'), null);
+
+    // Fall-asleep input
+    check('Fall asleep: text uses default', clampFallAsleep('abc'), 15);
+    check('Fall asleep: empty uses default', clampFallAsleep(''), 15);
+    check('Fall asleep: too low', clampFallAsleep('2'), 5);
+    check('Fall asleep: too high', clampFallAsleep('45'), 30);
+    check('Fall asleep: rounds', clampFallAsleep('12.6'), 13);
+    check('Fall asleep: valid', clampFallAsleep('20'), 20);
+
+    // Ratings
+    check('Ratings 3–6 cycles', [3, 4, 5, 6].map(rateCycles), ['short', 'okay', 'good', 'good']);
+
+    // Night chart shape
+    const night = nightShape(5, 15);
+    const isIncreasing = (list) => list.every((v, i) => i === 0 || v > list[i - 1]);
+    const isDecreasing = (list) => list.every((v, i) => i === 0 || v < list[i - 1]);
+    check('Night shape: 2 + 4 points per cycle', night.length, 22);
+    check('Night shape: starts awake at minute 0', [night[0].minute, night[0].depth], [0, 0]);
+    check('Night shape: ends awake at the alarm (15 + 5 × 90)', [night.at(-1).minute, night.at(-1).depth], [465, 0]);
+    check('Night shape: first cycle starts after falling asleep', night[1].minute, 15);
+    check('Night shape: time always moves forward', isIncreasing(night.map((p) => p.minute)), true);
+    check('Night shape: depths stay between 0 and 1', night.every((p) => p.depth >= 0 && p.depth <= 1), true);
+    check('Night shape: deep sleep gets shallower each cycle (6 cycles)',
+      isDecreasing(nightShape(6).filter((p) => p.stage === 'deep').map((p) => p.depth)), true);
+    check('Night shape: REM is always lighter than light sleep',
+      nightShape(6).filter((p) => p.stage === 'rem').every((p) => p.depth < DEPTH.light), true);
+    check('Night shape: custom fall-asleep time moves the end', nightShape(3, 30).at(-1).minute, 300);
+
+    const failed = results.filter((r) => !r.passed);
+    const list = document.getElementById('list');
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.className = r.passed ? 'pass' : 'fail';
+      li.textContent = r.passed
+        ? `✓ ${r.name}`
+        : `✗ ${r.name}: expected ${JSON.stringify(r.expected)}, got ${JSON.stringify(r.actual)}`;
+      list.append(li);
+    }
+    const summary = document.getElementById('summary');
+    summary.textContent = failed.length
+      ? `${failed.length} of ${results.length} tests failed`
+      : `All ${results.length} tests passed`;
+    summary.className = failed.length ? 'fail' : 'pass';
+    document.title = failed.length ? 'FAIL – Sleep math tests' : 'PASS – Sleep math tests';
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sleep Cycle Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+      </svg>
+      <div>
+        <h1>Sleep Cycle Calculator</h1>
+        <p class="intro">Find bedtimes and alarm times that let you wake up between sleep cycles, so you feel less groggy.</p>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Choose what to calculate">
+      <button type="button" role="tab" id="tab-wake" aria-controls="panel-wake" aria-selected="true">I want to wake up at…</button>
+      <button type="button" role="tab" id="tab-now" aria-controls="panel-now" aria-selected="false" tabindex="-1">I'm going to bed now</button>
+    </div>
+
+    <section id="panel-wake" class="panel" role="tabpanel" aria-labelledby="tab-wake">
+      <label for="wake-time">Wake-up time</label>
+      <input type="time" id="wake-time" value="07:00" required>
+    </section>
+
+    <section id="panel-now" class="panel" role="tabpanel" aria-labelledby="tab-now" hidden>
+      <p>Tap the button when you're about to get into bed. We'll use the current time.</p>
+      <button type="button" id="bed-now" class="primary">I'm going to bed now</button>
+    </section>
+
+    <section class="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Go to bed at one of these times</h2>
+      <p id="results-note" class="note"></p>
+      <ol id="results" class="cards" aria-live="polite"></ol>
+    </section>
+
+    <section id="night" class="panel night" aria-labelledby="night-heading" hidden>
+      <div class="night-head">
+        <h2 id="night-heading">Your night</h2>
+        <p id="night-summary" class="note"></p>
+      </div>
+      <svg id="night-chart" class="chart" role="img"></svg>
+      <ul class="legend">
+        <li><span class="swatch swatch--deep" aria-hidden="true"></span>Deep sleep</li>
+        <li><span class="swatch swatch--rem" aria-hidden="true"></span>REM (dreaming)</li>
+        <li class="legend-note">Illustration, not a measurement</li>
+      </ul>
+    </section>
+
+    <fieldset class="panel settings">
+      <legend>Settings</legend>
+      <label class="check">
+        <input type="checkbox" id="use-24h">
+        Use 24-hour time
+      </label>
+      <label for="fall-asleep">Minutes it takes you to fall asleep</label>
+      <input type="number" id="fall-asleep" min="5" max="30" step="1" value="15" inputmode="numeric" aria-describedby="fall-asleep-help">
+      <p id="fall-asleep-help" class="note">Between 5 and 30. Most people take about 15.</p>
+    </fieldset>
+
+    <section class="panel how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <p>Sleep runs in cycles of about 90 minutes. The calculator adds the time it takes you to fall asleep, then counts in whole cycles, so your alarm goes off at the end of a cycle rather than in the middle of one.</p>
+    </section>
+
+    <details id="glossary" class="panel glossary">
+      <summary>What do these words mean?</summary>
+      <figure class="cycle-figure">
+        <svg id="cycle-chart" class="chart" viewBox="0 0 320 150" role="img" aria-label="One sleep cycle: light sleep, then deep sleep, back to light sleep, then REM, over about 90 minutes."></svg>
+        <figcaption class="note">One sleep cycle, about 90 minutes. Lower on the chart means deeper sleep.</figcaption>
+      </figure>
+      <dl>
+        <dt id="term-cycle">Sleep cycle</dt>
+        <dd>Through the night your body moves through stages of sleep in a loop. One full loop takes about 90 minutes, though it varies from roughly 70 to 120 minutes depending on the person. Most people go through 4 to 6 cycles a night.</dd>
+
+        <dt>Light sleep</dt>
+        <dd>The start of each cycle. You drift off and are easy to wake.</dd>
+
+        <dt>Deep sleep</dt>
+        <dd>The middle of a cycle. Your body recovers, and it's very hard to wake up. Being woken here is what makes you feel groggy.</dd>
+
+        <dt>REM sleep</dt>
+        <dd>The end of a cycle, when most dreaming happens. Your brain is active and you're close to waking.</dd>
+
+        <dt>Why wake between cycles?</dt>
+        <dd>If your alarm goes off at the end of a cycle, you're in lighter sleep and usually feel more alert. If it goes off mid-cycle, you may wake from deep sleep feeling foggy. That foggy feeling is called <em>sleep inertia</em>.</dd>
+
+        <dt>Time to fall asleep</dt>
+        <dd>Most people take about 15 minutes to fall asleep, so the calculator adds that before counting cycles. You can change it in Settings.</dd>
+
+        <dt>Recommended (green)</dt>
+        <dd>5 to 6 cycles, which is 7.5 to 9 hours. That matches the 7 to 9 hours most adults need. Yellow (4 cycles, 6 hours) is a bit short; red (3 cycles, 4.5 hours) is short.</dd>
+
+        <dt>Cycles and hours on each card</dt>
+        <dd>The dots show how many full cycles you'd get out of 6, and the bar shows hours of sleep out of 9. The time it takes to fall asleep isn't counted.</dd>
+      </dl>
+    </details>
+
+    <footer>
+      <p class="note">General guidance only, not medical advice. If you often feel tired or have trouble sleeping, talk to a doctor.</p>
+    </footer>
+  </main>
+
+  <script src="sleep.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
