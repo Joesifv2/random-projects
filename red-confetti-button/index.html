@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Red Button</title>
-<meta name="claude:search" content="A single big glossy red button on a dark background. Pressing it fires a colourful burst of confetti, and the button resets once the confetti has fallen. A tiny toy, like a party popper or a satisfying push button.">
+<meta name="claude:search" content="A single big glossy red button on a dark background. Pressing it fires a colourful burst of confetti and adds one to a press counter above it, and the button resets once the confetti has fallen. A tiny toy, like a party popper or a satisfying push button.">
 
 <style>
-  html, body { margin: 0; height: 100%; background: #16161d; display: grid; place-items: center; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #16161d; display: grid; place-items: center; align-content: center; gap: 32px; overflow: hidden; }
+  p { margin: 0; color: #fff; font: 700 48px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
   canvas { position: fixed; inset: 0; pointer-events: none; }
   button {
     width: 180px; height: 180px; border-radius: 50%; border: none; cursor: pointer;
@@ -21,18 +22,25 @@
 </style>
 </head>
 <body>
+<p id="n" aria-live="polite">0</p>
 <button id="btn" aria-label="Confetti button"></button>
 <canvas id="c"></canvas>
 <script>
 const btn = document.getElementById('btn'), cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
 let bits = [];
+const n = document.getElementById('n');
+let count = 0;
+try { count = +localStorage.getItem('presses') || 0; } catch {}
+n.textContent = count;
 
 function resize() { cv.width = innerWidth; cv.height = innerHeight; }
 addEventListener('resize', resize); resize();
 
 btn.onclick = () => {
   btn.disabled = true;
+  n.textContent = ++count;
+  try { localStorage.setItem('presses', count); } catch {}
   const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   bits = Array.from({ length: 160 }, () => {
     const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 10;
