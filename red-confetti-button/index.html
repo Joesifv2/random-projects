@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Red Button</title>
-<meta name="claude:search" content="A single big glossy red button on a dark background. Pressing it fires a colourful burst of confetti and adds one to a press counter above it, and the button resets once the confetti has fallen. A tiny toy, like a party popper or a satisfying push button.">
+<title>Blue Button</title>
+<meta name="claude:search" content="A single big glossy blue button on a dark background. Pressing it fires a colourful burst of confetti and adds one to a press counter above it, and the button resets once the confetti has fallen. A tiny toy, like a party popper or a satisfying push button.">
 
 <style>
   html, body { margin: 0; height: 100%; background: #16161d; display: grid; place-items: center; align-content: center; gap: 32px; overflow: hidden; }
@@ -12,11 +12,11 @@
   canvas { position: fixed; inset: 0; pointer-events: none; }
   button {
     width: 180px; height: 180px; border-radius: 50%; border: none; cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, #ff6b6b, #d90000 60%, #8a0000);
-    box-shadow: 0 12px 0 #5c0000, 0 18px 30px rgba(0,0,0,.5);
+    background: radial-gradient(circle at 35% 30%, #6bb6ff, #0066d9 60%, #00388a);
+    box-shadow: 0 12px 0 #00255c, 0 18px 30px rgba(0,0,0,.5);
     transition: transform .08s, box-shadow .08s;
   }
-  button:active, button:disabled { transform: translateY(10px); box-shadow: 0 2px 0 #5c0000, 0 6px 12px rgba(0,0,0,.5); }
+  button:active, button:disabled { transform: translateY(10px); box-shadow: 0 2px 0 #00255c, 0 6px 12px rgba(0,0,0,.5); }
   button:disabled { cursor: default; filter: brightness(.85); }
   button:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 </style>
